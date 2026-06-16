@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Calculadora Primer Recibo </title>
+
+<style>
+
+.descripcion{
+    text-align:center;
+    color:#666;
+    margin-top:-10px;
+    margin-bottom:25px;
+}
+
+.subtitulo{
+    text-align:center;
+    color:#ff6600;
+    margin-top:5px;
+    margin-bottom:10px;
+    font-size:22px;
+    font-weight:bold;
+}
+.logo-container{
+    text-align:center;
+    margin-bottom:15px;
+}
+
+.logo-container img{
+    width:120px;
+}
+body{
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+    background:#f0f2f5;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:700px;
+    margin:auto;
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 4px 15px rgba(0,0,0,.1);
+}
+
+h2{
+    text-align:center;
+    color:#002eff;
+}
+
+.form-group{
+    margin-bottom:15px;
+}
+
+label{
+    display:block;
+    margin-bottom:5px;
+    font-weight:bold;
+}
+
+input,select{
+    width:100%;
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:5px;
+    box-sizing:border-box;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    background:#ff6600;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:bold;
+}
+
+button:hover{
+    background:#e65c00;
+}
+
+.resultado{
+    margin-top:20px;
+    display:none;
+    padding:20px;
+    background:#eef2ff;
+    border-left:5px solid #002eff;
+    border-radius:5px;
+}
+
+.total{
+    margin-top:15px;
+    font-size:24px;
+    text-align:center;
+    color:#ff6600;
+    font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="logo-container">
+    <img src="logo entel.png" alt="Entel">
+</div>
+
+<h3 class="subtitulo">Área de Formación</h3>
+
+<h2>Calculadora de Primer Recibo</h2>
+<p class="descripcion">
+Calcula automáticamente el prorrateo, fecha de emisión y vencimiento del primer recibo.
+</p>
+<div class="form-group">
+    <label>Tipo de Cliente</label>
+    <select id="tipoCliente">
+        <option value="nuevo">Cliente Nuevo</option>
+        <option value="base">Cliente Base</option>
+    </select>
+</div>
+
+<div class="form-group"id="bloquePeriodo">   
+ <label>Periodo Actual (Solo Cliente Base)</label>
+    <select id="periodoBase">
+        <option value="01">Periodo 01</option>
+        <option value="08">Periodo 08</option>
+        <option value="15">Periodo 15</option>
+        <option value="22">Periodo 22</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label>Modalidad</label>
+    <select id="modalidad">
+        <option value="regular">Venta Regular</option>
+        <option value="portabilidad">Portabilidad</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label>Precio del Plan (S/)</label>
+<input list="planesEntel" id="precioPlan" required>
+    <datalist id="planesEntel">
+    <option value="22.90">
+    <option value="25.90">
+    <option value="27.90">
+    <option value="29.90">
+    <option value="39.90">
+    <option value="49.90">
+    <option value="59.90">
+    <option value="69.90">
+    <option value="79.90">
+    <option value="99.90">
+</datalist>
+</div>
+
+<div class="form-group">
+    <label>Número de Líneas</label>
+<div class="form-group">
+    <label>Líneas Adicionales</label>
+    <input type="number"
+           id="lineasAdicionales"
+           value="0"
+           min="0">
+</div>
+    <input type="number" id="lineas" value="1" min="1">
+</div>
+
+<div class="form-group">
+    <label>Fecha de Solicitud</label>
+    <input type="date" id="fechaSolicitud">
+</div>
+
+<button onclick="calcularPrimerRecibo()">
+    Calcular Primer Recibo
+</button>
+
+<div id="resultado" class="resultado"></div>
+
+</div>
+
+<script>
+
+document.getElementById("tipoCliente").addEventListener("change", function() {
+
+    let bloquePeriodo = document.getElementById("bloquePeriodo");
+
+    if(this.value === "nuevo"){
+        bloquePeriodo.style.display = "none";
+    }else{
+        bloquePeriodo.style.display = "block";
+    }
+
+});
+
+function calcularPrimerRecibo() {
+
+    let tipoCliente = document.getElementById("tipoCliente").value;
+    let periodoBase = document.getElementById("periodoBase").value;
+    let modalidad = document.getElementById("modalidad").value;
+    let precio = parseFloat(document.getElementById("precioPlan").value);
+    let lineas = parseInt(document.getElementById("lineas").value);
+let lineasAdicionales =
+parseInt(document.getElementById("lineasAdicionales").value) || 0;
+    let fecha = document.getElementById("fechaSolicitud").value;
+
+    if (!precio || !fecha) {
+        alert("Ingrese precio y fecha.");
+        return;
+    }
+
+    let partes = fecha.split("-");
+let fechaSolicitud = new Date(
+    partes[0],
+    partes[1] - 1,
+    partes[2]
+);;
+
+    let periodos = {
+        "01": 1,
+        "08": 8,
+        "15": 15,
+        "22": 22
+    };
+
+    let ciclo;
+
+    if (tipoCliente === "base") {
+        ciclo = periodos[periodoBase];
+    } else {
+        let dia = fechaSolicitud.getDate();
+
+
+        if (dia >= 1 && dia <= 8) ciclo = 8;
+        else if (dia >= 9 && dia <= 15) ciclo = 15;
+        else if (dia >= 16 && dia <= 22) ciclo = 22;
+        else ciclo = 1;
+    }
+
+    let resultado = document.getElementById("resultado");
+
+    resultado.style.display = "block";
+
+   let diaSolicitud = fechaSolicitud.getDate();
+
+let cierre;
+
+if (ciclo === 8) cierre = 8;
+if (ciclo === 15) cierre = 15;
+if (ciclo === 22) cierre = 22;
+
+if (ciclo === 1) {
+    cierre = new Date(
+        fechaSolicitud.getFullYear(),
+        fechaSolicitud.getMonth() + 1,
+        0
+    ).getDate();
+}
+
+let diasCobrados = (cierre - diaSolicitud) + 1;
+
+let prorrateoPrincipal =
+(precio / 30) * diasCobrados;
+
+let prorrateoAdicional =
+(39.90 / 30) * diasCobrados * lineasAdicionales;
+
+let prorrateo =
+prorrateoPrincipal + prorrateoAdicional;
+
+let rentaBasica =
+precio + (39.90 * lineasAdicionales);
+
+let totalPrimerRecibo =
+prorrateo + rentaBasica;
+
+let mes = fechaSolicitud.getMonth() + 1;
+let anio = fechaSolicitud.getFullYear();
+
+let fechaEmision = "";
+let vencimiento = "";
+
+if (ciclo === 8) {
+    fechaEmision = `08/${String(mes).padStart(2,'0')}/${anio}`;
+    vencimiento = `21/${String(mes).padStart(2,'0')}/${anio}`;
+}
+
+if (ciclo === 15) {
+    fechaEmision = `15/${String(mes).padStart(2,'0')}/${anio}`;
+    vencimiento = `01/${String(mes + 1).padStart(2,'0')}/${anio}`;
+}
+
+if (ciclo === 22) {
+    fechaEmision = `22/${String(mes).padStart(2,'0')}/${anio}`;
+    vencimiento = `05/${String(mes + 1).padStart(2,'0')}/${anio}`;
+}
+
+if (ciclo === 1) {
+    let ultimoDia = new Date(anio, mes, 0).getDate();
+    fechaEmision = `${ultimoDia}/${String(mes).padStart(2,'0')}/${anio}`;
+    vencimiento = `15/${String(mes + 1).padStart(2,'0')}/${anio}`;
+}
+let fechaBonita =
+fechaSolicitud.toLocaleDateString('es-PE');
+resultado.innerHTML = `
+<h3>Resumen de Facturación</h3>
+
+<p><strong>Activación:</strong> ${fechaBonita}</p>
+
+<p><strong>Ciclo Asignado:</strong> Periodo ${String(ciclo).padStart(2,'0')}</p>
+
+<p><strong>Días cobrados:</strong> ${diasCobrados}</p>
+
+<p><strong>Líneas facturadas:</strong> ${lineas}</p>
+
+<p><strong>Prorrateo Total:</strong> S/ ${prorrateo.toFixed(2)}</p>
+<p><strong>Líneas adicionales:</strong> ${lineasAdicionales}</p>
+<p><strong>Renta Básica Total:</strong> S/ ${rentaBasica.toFixed(2)}</p>
+
+<hr>
+
+<p style="font-size:28px;color:#ff6600;font-weight:bold;">
+Monto Total en 1er Recibo:
+S/ ${Number(totalPrimerRecibo).toFixed(2)}
+</p>
+
+<p style="color:blue;font-weight:bold;">
+Emisión del recibo: ${fechaEmision}
+</p>
+
+<p style="color:red;font-weight:bold;">
+Vencimiento del recibo: ${vencimiento}
+</p>
+`;
+}
+document.getElementById("tipoCliente").addEventListener("change", function() {
+
+    let bloquePeriodo = document.getElementById("bloquePeriodo");
+
+    if(this.value === "nuevo"){
+        bloquePeriodo.style.display = "none";
+    } else {
+        bloquePeriodo.style.display = "block";
+    }
+
+});
+
+window.onload = function() {
+
+    document.getElementById("tipoCliente").dispatchEvent(
+        new Event("change")
+    );
+
+};
+</script></body>
+</html>
